@@ -41,7 +41,7 @@ const FIXTURES = [_]Query{
 
 pub fn main(init: std.process.Init) !void {
     var stdout_buf: [4 * 1024]u8 = undefined;
-    var stdout = std.Io.File.stdout().writer(init.io, &stdout_buf);
+    var stdout = std.Io.File.stdout().writerStreaming(init.io, &stdout_buf);
     const w = &stdout.interface;
 
     for (FIXTURES) |q| {
