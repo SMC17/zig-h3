@@ -77,16 +77,10 @@ fn readAllInput(io: std.Io, allocator: std.mem.Allocator, args: Args) ![]u8 {
     if (args.input_path) |path| {
         return std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .unlimited);
     }
-    // Stdin path: read all from fd=0 via libc.
-    var list: std.ArrayList(u8) = .empty;
-    defer list.deinit(allocator);
+    // Stdin path. std.Io works on Windows too, where libc `read` takes a HANDLE.
     var buf: [4096]u8 = undefined;
-    while (true) {
-        const n = std.c.read(0, &buf, buf.len);
-        if (n <= 0) break;
-        try list.appendSlice(allocator, buf[0..@intCast(n)]);
-    }
-    return try list.toOwnedSlice(allocator);
+    var reader = std.Io.File.stdin().readerStreaming(io, &buf);
+    return try reader.interface.allocRemaining(allocator, .unlimited);
 }
 
 fn parseLine(line: []const u8) ?h3.LatLng {
@@ -169,8 +163,6 @@ pub fn main(init: std.process.Init) !void {
             .data = output_buf.items,
         });
     } else {
-        // stdout via libc fd=1
-        const written = std.c.write(1, output_buf.items.ptr, output_buf.items.len);
-        if (written < 0) return error.WriteError;
+        try std.Io.File.stdout().writeStreamingAll(init.io, output_buf.items);
     }
 }
