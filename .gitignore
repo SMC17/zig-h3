@@ -16,7 +16,6 @@ coverage-out/
 bindings/python/**/__pycache__/
 bindings/python/.pytest_cache/
 coverage-out/
-bindings/go/
 
 # Binding build artifacts
 bindings/node/zigh3/node_modules/
